@@ -1,5 +1,6 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const crypto = require('node:crypto');
 
 async function build() {
   const output = path.join(__dirname, 'dist');
@@ -13,7 +14,12 @@ async function build() {
   const slides = await Promise.all(names.map(async name => ({ name, markdown: await fs.readFile(path.join(__dirname, 'sides', name), 'utf8') })));
   await fs.writeFile(path.join(output, 'slides.json'), JSON.stringify(slides));
   const html = await fs.readFile(path.join(output, 'index.html'), 'utf8');
-  await fs.writeFile(path.join(output, 'index.html'), html.replace('<html lang="en">', '<html lang="en" data-static="true">'));
+  let versionedHtml=html.replace('<html lang="en">', '<html lang="en" data-static="true">');
+  for(const filename of ['styles.css','app.js','speech.js']){
+    const hash=crypto.createHash('sha256').update(await fs.readFile(path.join(output,filename))).digest('hex').slice(0,12);
+    versionedHtml=versionedHtml.replace(`"${filename}"`,`"${filename}?v=${hash}"`);
+  }
+  await fs.writeFile(path.join(output, 'index.html'), versionedHtml);
   await fs.writeFile(path.join(output, '.nojekyll'), '');
   console.log(`Built ${slides.length} slides for static hosting in dist/`);
 }
