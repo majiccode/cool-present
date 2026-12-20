@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
   <script src="speech.js" defer></script>
+  <script src="music.js" defer></script>
 </head>
 <body>
   <header class="app-header">
@@ -37,6 +38,7 @@
     <div class="render-strip"><label for="render-style">✎ RENDER STYLE</label><select id="render-style"><option value="slide">As written in slide</option><option value="occasional">Occasional calligraphy</option><option value="calligraphy">Calligraphy · ink pen</option><option value="pencil">Pencil sketch</option><option value="watercolour">Watercolour wash</option><option value="oil">Oil painting</option><option value="pastel">Soft pastel</option></select><span id="render-description">Your words, a different medium.</span></div>
     <div class="presenter-strip"><button id="presenter-mic" aria-pressed="false">♩ Start presenter mic</button><canvas id="voice-meter" width="150" height="28" aria-hidden="true"></canvas><label for="speech-language" class="sr-only">Speech language</label><select id="speech-language"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="fr-FR">Français</option><option value="de-DE">Deutsch</option><option value="es-ES">Español</option></select><span id="mic-status" role="status">Say your slide. Watch it come alive.</span></div>
     <aside id="live-caption-panel" hidden aria-label="Presenter live captions"><span class="caption-label">● LIVE CAPTIONS</span><p id="live-captions" aria-live="polite"></p><button id="stop-presenter-mic" aria-label="Stop microphone">■ Stop mic</button></aside>
+    <div class="music-strip"><button id="music-button" aria-pressed="false">♫ Music → chiptune</button><output id="music-note">Sing or hum a melody</output><label for="music-volume">Synth volume</label><input id="music-volume" type="range" min="0" max="100" value="18"><span>Headphones help keep the synth out of the mic.</span></div>
     <div id="autoplay-progress"></div>
   </main>
 

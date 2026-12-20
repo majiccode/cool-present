@@ -64,6 +64,12 @@ Images may be local (`/assets/image.svg`) or HTTPS URLs. Keep slides concise so 
 
 The toolbar also includes motion and sound toggles. Sound is synthesized locally and off by default. Reduced-motion preferences are respected.
 
+## Music → chiptune
+
+Click **Music → chiptune**, allow the mic, and sing, hum, whistle, or play a single-note melody. A local autocorrelation pitch detector finds steady notes and quantizes them to a square-wave 8-bit synth, displaying note names. Set synth volume with the slider; headphones reduce feedback. Silence or unpitched sound mutes the synth. Speech mode and music mode are mutually exclusive, and hiding the tab stops the mic and synth.
+
+This is a live monophonic melody follower, not full-song transcription. Singing and speech cannot reliably be distinguished automatically; choose the mode yourself. Chords, drums, noisy recordings, and pitch changes can confuse the detector. Music analysis happens locally without a speech service.
+
 ## Presenter mic & live captions
 
 Click **Start presenter mic**, grant microphone access, and speak. A Web Audio waveform responds to your voice; the browser's Web Speech recognition produces live captions. Finalized spoken words that match words on the current slide are underlined by a visible pencil or brush. Matching ignores capitalization and punctuation and keeps accents; it matches words, not partial substrings. Each occurrence is underlined once per slide. Changing slides clears the underlines; the mic continues listening.

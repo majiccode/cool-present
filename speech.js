@@ -86,6 +86,7 @@
     $('speech-language').disabled = false; $('live-caption-panel').hidden = true; status(message);
   }
   async function start() {
+    document.dispatchEvent(new Event('spectacle:speech-start'));
     if (active || starting) return;
     if (!Recognition) { status('Live speech recognition is unavailable here. Try Chrome or Edge.'); return; }
     if (!navigator.mediaDevices?.getUserMedia) { status('Microphone access needs HTTPS or localhost.'); return; }
@@ -128,6 +129,7 @@
   $('presenter-mic').addEventListener('click', () => active ? stop() : start());
   $('header-mic').addEventListener('click', () => active ? stop() : start());
   $('stop-presenter-mic').addEventListener('click', () => stop());
+  document.addEventListener('spectacle:music-start',()=>stop('Music mode on · speech captions paused.'));
   document.addEventListener('spectacle:slide', () => { resetUnderlines(); if (active) $('live-captions').textContent = 'A new slide. Keep telling your story…'; });
   document.addEventListener('visibilitychange', () => { if (document.hidden && (active || starting)) stop('Mic paused while the tab is hidden.'); });
   window.addEventListener('pagehide', () => stop());
