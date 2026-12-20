@@ -27,6 +27,7 @@
     if(index>=0){rebuildNavigation();showSlide(index,1,true);}else{currentColors=slideColors();syncColorControls();}
   }
   let doodleTimer, doodleFrame;
+  let requestedDoodles=[],doodleRunning=false;
   let lightningFrame;
   function startLightning(){
     document.querySelectorAll('.lightning-canvas').forEach(el=>el.remove());
@@ -180,10 +181,12 @@
   function applyTheme(slide) {currentColors=slideColors(slide);const [bg,accent,ink]=currentColors;$('stage').style.setProperty('--slide-bg',bg);$('stage').style.setProperty('--accent',accent);$('stage').style.setProperty('--slide-ink',ink);document.body.style.setProperty('--purple',accent);syncColorControls();}
   function stopEffects() {clearTimeout(idleTimer);clearTimeout(doodleTimer);cancelAnimationFrame(lightningFrame);cancelAnimationFrame(doodleFrame);cancelAnimationFrame(drawFrame);cancelAnimationFrame(particleFrame);inkTip=null;$('drawing-tool').style.opacity=0;$('stage').classList.remove('idle');document.querySelectorAll('.lightning-canvas,.slide-transition,.background-doodles,.doodle-pencil').forEach(el=>el.remove());document.querySelectorAll('.ink-writing').forEach(span=>span.replaceWith(...span.childNodes));document.querySelectorAll('.letter-ink').forEach(svg=>svg.remove());const ctx=$('particles').getContext('2d');ctx.clearRect(0,0,$('particles').width,$('particles').height);}
   function scheduleDoodles(){
+    requestedDoodles=[];doodleRunning=false;
     clearTimeout(doodleTimer);const generation=slideGeneration;
     doodleTimer=setTimeout(()=>{if(motion&&!document.hidden&&generation===slideGeneration)startDoodles(generation);},10000);
   }
   function startDoodles(generation){
+    if(doodleRunning&&document.querySelector('.background-doodles'))return;doodleRunning=true;
     const sketches=[
       {name:'little house',lines:['M18 49 L50 20 L82 49','M25 44 V88 H75 V44','M43 88 V63 H58 V88','M30 53 H39 V62 H30 Z','M66 33 V18 H75 V42','M5 91 Q45 86 95 91']},
       {name:'flower',lines:['M50 88 Q42 65 50 48','M49 70 Q20 46 25 69 Q31 83 49 78','M48 63 Q78 43 75 61 Q66 77 48 70','M50 46 C30 50 24 31 42 29 C32 9 58 6 61 25 C81 15 90 41 68 44 C74 64 47 68 50 46','M48 34 C61 25 68 44 55 47 C43 49 40 38 48 34']},
@@ -192,7 +195,14 @@
       {name:'teacup',lines:['M20 45 H73 L65 77 Q45 91 28 77 Z','M73 48 Q98 43 91 64 Q85 75 68 68','M12 87 Q49 101 83 86','M36 35 Q26 27 37 19 Q45 12 36 5','M55 36 Q45 27 57 19 Q65 12 56 5']},
       {name:'sun and cloud',lines:['M20 55 C3 51 10 32 25 35 C28 15 57 17 60 36 C79 27 93 51 75 58 Z','M66 22 C63 4 91 4 88 23','M77 2 V0','M91 6 L98 1','M94 20 H100','M55 10 L49 4','M31 67 L26 76','M49 67 L44 76','M67 67 L62 76']},
       {name:'mushrooms',lines:['M14 51 Q17 10 46 22 Q66 31 67 51 Z','M31 52 L28 86 Q40 93 49 86 L45 52','M58 66 Q70 34 90 57 L96 68 Z','M73 68 L71 91 H84 L82 69','M27 39 Q23 29 32 29 Q41 34 34 40 Z','M47 38 Q49 29 56 35','M4 95 Q49 87 99 94']},
-      {name:'sailing boat',lines:['M14 72 H88 L72 88 H30 Z','M51 71 V11','M46 21 L20 65 H46 Z','M56 28 L79 65 H56 Z','M4 94 Q15 87 26 94 T49 94 T72 94 T96 94']}
+      {name:'sailing boat',lines:['M14 72 H88 L72 88 H30 Z','M51 71 V11','M46 21 L20 65 H46 Z','M56 28 L79 65 H56 Z','M4 94 Q15 87 26 94 T49 94 T72 94 T96 94']},
+      {name:'horse',lines:['M20 47 Q40 34 61 43 L68 25 L78 20 L86 28 L93 39 L87 46 L76 39 L69 58 Q43 72 23 60 Z','M27 60 L25 88 H19 L20 56','M37 65 L42 87 H35 L30 66','M61 62 L65 88 H58 L54 65','M68 57 L77 80 L71 84 L61 64','M21 44 Q5 40 9 68 Q13 59 19 56','M74 23 L72 12 L80 21 M83 23 L87 14 L88 29','M65 35 Q60 45 63 55 M66 32 L72 29 M83 32 L84 33','M5 93 Q45 89 97 94']},
+      {name:'cow',lines:['M19 40 Q38 31 64 41 L72 32 L86 34 L90 47 L82 60 L69 54 Q43 68 20 57 Z','M23 58 L22 88 H30 L33 62','M54 62 L55 88 H63 L64 58','M71 54 L72 85 H79 L78 59','M70 35 Q60 28 64 24 L75 32 M84 34 Q94 26 98 32 L87 39','M73 32 L70 21 M83 33 L87 23','M74 47 Q82 43 88 48 L85 55 H75 Z','M76 50 L77 51 M83 50 L84 51 M75 39 L76 40 M83 40 L84 41','M24 41 Q35 36 38 47 Q31 57 24 49 Z','M47 43 Q55 37 61 46 L55 55 L46 51 Z','M19 44 Q8 50 12 72 M9 72 L15 76','M3 94 Q49 89 96 94']},
+      {name:'chicken',lines:['M26 54 Q40 36 56 43 Q57 24 72 23 Q87 26 82 42 Q86 68 61 75 Q37 81 26 54 Z','M27 56 L13 38 L18 64 L8 54 L20 74 L34 70','M77 25 Q86 15 77 12 Q72 7 68 15 Q58 7 57 19 L65 25','M82 32 L95 38 L82 42','M77 44 Q88 50 79 57 Q72 57 77 44','M70 32 L71 33','M37 53 Q48 41 64 49 Q67 67 47 69 Q39 63 37 53','M45 76 L42 90 M36 94 L42 90 L49 94','M61 76 L65 90 M58 94 L65 90 L72 94','M2 97 Q47 91 99 97']},
+      {name:'rainbow',lines:['M8 76 C8 0 92 0 92 76 L85 76 C85 12 15 12 15 76 Z','M15 76 C15 12 85 12 85 76 L78 76 C78 24 22 24 22 76 Z','M22 76 C22 24 78 24 78 76 L71 76 C71 36 29 36 29 76 Z','M29 76 C29 36 71 36 71 76 L64 76 C64 48 36 48 36 76 Z','M36 76 C36 48 64 48 64 76 L57 76 C57 60 43 60 43 76 Z','M4 80 Q-4 67 8 66 Q13 52 24 64 Q40 61 38 78 Q22 87 4 80 Z','M66 80 Q61 68 74 66 Q81 54 90 67 Q104 63 104 79 Q88 88 66 80 Z']},
+      {name:'car',lines:['M10 58 L23 52 L34 30 H66 L79 51 L94 58 V75 H10 Z','M28 52 L38 35 H48 V52 Z','M53 35 H64 L74 52 H53 Z','M23 64 C8 64 8 87 23 87 C38 87 38 64 23 64 Z','M79 64 C64 64 64 87 79 87 C94 87 94 64 79 64 Z','M23 71 C17 71 17 80 23 80 C29 80 29 71 23 71','M79 71 C73 71 73 80 79 80 C85 80 85 71 79 71','M13 59 H20 M85 59 H92 M55 57 H61','M4 92 H99']},
+      {name:'truck',lines:['M7 27 H59 V70 H7 Z','M59 42 H77 L94 58 V75 H59 Z','M65 47 H76 L86 58 H65 Z','M8 65 H59','M23 65 C8 65 8 88 23 88 C38 88 38 65 23 65 Z','M79 65 C64 65 64 88 79 88 C94 88 94 65 79 65 Z','M23 72 C17 72 17 81 23 81 C29 81 29 72 23 72','M79 72 C73 72 73 81 79 81 C85 81 85 72 79 72','M17 36 V57 M27 36 V57 M37 36 V57 M47 36 V57','M90 62 H96 M62 63 H68','M2 94 H99']},
+      {name:'person',lines:['M50 10 C29 10 29 38 50 38 C71 38 71 10 50 10 Z','M37 42 L63 42 L70 68 H30 Z','M36 45 L19 63 L13 56 L31 39','M64 45 L81 28 L87 34 L70 56','M38 68 L34 92 H43 L49 72','M53 69 L60 92 H69 L62 67','M32 93 H44 M58 93 H72','M40 21 L42 22 M57 21 L59 22 M43 29 Q50 34 57 29','M35 17 Q48 0 65 19','M82 30 L85 20 M85 31 L92 23','M5 99 Q50 93 96 99']}
     ];
     const details={
       'little house':['M23 44 L50 17 L84 44','M35 34 L40 39 M43 27 L48 32 M55 27 L60 32 M63 34 L68 39','M31 54 H38 M34 54 V61','M46 67 H54 M50 67 V82','M28 73 H39 M29 78 H37','M69 17 C60 9 78 8 68 1','M7 85 Q2 65 12 59 Q23 71 16 84 M12 65 V91','M81 87 Q76 70 87 65 Q99 75 92 88 M87 72 V91','M42 91 Q32 101 38 109 M57 91 Q69 103 63 110'],
@@ -253,23 +263,25 @@
     }
     function frame(now){
       if(generation!==slideGeneration||!motion||document.hidden)return;
-      if(!active&&now>=nextAt){
+      if(!active&&(now>=nextAt||requestedDoodles.length)){
         if(!remaining.length){remaining=sketches.map((_,i)=>i).sort(()=>Math.random()-.5);}
-        const sketch=sketches[remaining.pop()],w=$('stage').clientWidth,h=$('stage').clientHeight,size=Math.min(w*.82,h*.92,540+Math.random()*240);
+        const requested=requestedDoodles.shift();
+        const sketch=requested?sketches.find(s=>s.name===requested):sketches[remaining.pop()],w=$('stage').clientWidth,h=$('stage').clientHeight,size=Math.min(w*.82,h*.92,540+Math.random()*240);
         // Roam the entire paper: left, middle, right, and offset compositions.
-        const positions=[.08,.5,.92,.3,.7],centerX=w*positions[count%positions.length];
+        const positions=[.08,.5,.92,.3,.7],centerX=requested?w*.5:w*positions[count%positions.length];
         const x=centerX-size*.5,y=(h-size)*(.15+Math.random()*.7),scale=size/100;
         const group=document.createElementNS(ns,'g');group.setAttribute('transform',`translate(${x} ${y}) scale(${scale}) rotate(${Math.random()*16-8} 50 50)`);group.dataset.sketch=sketch.name;
+        if(requested){group.dataset.requested='true';group.style.opacity='1';}
         layer.append(group);while(layer.children.length>4)layer.firstElementChild.remove();
-        const fillColors=['#b399d5','#91b49b','#e2b16d','#da9eaa','#98aaca'];
+        const fillColors=sketch.name==='rainbow'?['#e87783','#e8aa67','#e3cf71','#92bd92','#83aad1','#ad98cf']:['#b399d5','#91b49b','#e2b16d','#da9eaa','#98aaca'];
         const fills=[];
         const enclosed={flower:['M50 46 C30 50 24 31 42 29 C32 9 58 6 61 25 C81 15 90 41 68 44 C74 64 47 68 50 46 Z'],butterfly:['M49 45 C10 3 0 50 35 57 C5 78 31 99 49 65 Z','M51 45 C90 3 100 50 65 57 C95 78 69 99 51 65 Z'],'sun and cloud':['M20 55 C3 51 10 32 25 35 C28 15 57 17 60 36 C79 27 93 51 75 58 Z']};
         (enclosed[sketch.name]||sketch.lines.filter(d=>/z\s*$/i.test(d))).forEach((d,i)=>{
-          const region=document.createElementNS(ns,'path');region.setAttribute('d',d);region.setAttribute('fill',fillColors[(i+count)%fillColors.length]);region.setAttribute('fill-rule','evenodd');region.setAttribute('stroke','none');region.style.opacity='0';region.classList.add('doodle-fill');
+          const region=document.createElementNS(ns,'path');region.setAttribute('d',d);region.setAttribute('fill',fillColors[(i+(sketch.name==='rainbow'?0:count))%fillColors.length]);region.setAttribute('fill-rule','evenodd');region.setAttribute('stroke','none');region.style.opacity='0';region.classList.add('doodle-fill');
           const clip=document.createElementNS(ns,'clipPath'),clipId=`doodle-fill-${generation}-${count}-${i}`;clip.id=clipId;clip.setAttribute('clipPathUnits','userSpaceOnUse');
           const flood=document.createElementNS(ns,'circle');flood.setAttribute('cx','50');flood.setAttribute('cy','58');flood.setAttribute('r','0');clip.append(flood);group.append(clip);region.setAttribute('clip-path',`url(#${clipId})`);group.append(region);fills.push({region,flood});
         });
-        const lines=[...sketch.lines,...details[sketch.name].slice(0,5),...flourishes.slice(0,2)];
+        const lines=[...sketch.lines,...(details[sketch.name]||[]).slice(0,5),...flourishes.slice(0,2)];
         const paths=lines.map((d,i)=>{const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width',i<sketch.lines.length?'1.05':'.65');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');group.append(path);const length=path.getTotalLength();path.style.strokeDasharray=`${length} ${length+1}`;path.style.strokeDashoffset=String(length);path.style.visibility='hidden';const echo=path.cloneNode();echo.setAttribute('transform','translate(.38 -.28)');echo.setAttribute('stroke-width','.35');echo.setAttribute('opacity','.32');group.insertBefore(echo,path);return {path,echo,length};});
         active={paths,fills,group,name:sketch.name,baseCount:sketch.lines.length,current:0,start:now+650};group.dataset.size=String(Math.round(size));group.dataset.position=String(count%positions.length);count++;
       }
@@ -588,6 +600,14 @@
   $('menu-overview').addEventListener('click',()=>{closeDeckMenu();openDialog('overview-dialog');});$('load-folder-button').addEventListener('click',pickFolder);$('overview-load-folder').addEventListener('click',pickFolder);
   $('folder-input').addEventListener('change',event=>loadFolder([...event.target.files]));
   $('render-style').addEventListener('change',event=>{renderOverride=event.target.value;if(index>=0)showSlide(index,1,true);});
+  document.addEventListener('spectacle:draw',event=>{
+    const subject=event.detail?.subject;
+    if(!['butterfly','flower','little house','songbird','teacup','sun and cloud','mushrooms','sailing boat','horse','cow','chicken','rainbow','car','truck','person'].includes(subject)||index<0)return;
+    if(!motion){toast('Enable motion to watch the pencil draw.');return;}
+    if(requestedDoodles.length>=3){toast('The pencil has a few drawings queued.');return;}
+    requestedDoodles.push(subject);clearTimeout(doodleTimer);startDoodles(slideGeneration);
+    toast(`Pencil request: ${subject}. ${requestedDoodles.length>1?'Added to the drawing queue.':'Let’s draw it.'}`);
+  });
   document.addEventListener('spectacle:transcript',event=>{
     const section=$('slide-host').querySelector('.slide[data-live="true"]:not(.exit-forward):not(.exit-back)');
     const text=String(event.detail?.text||'').trim();if(!section||!text)return;

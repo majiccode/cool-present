@@ -8,6 +8,14 @@
   let drawing = false;
   const normalize = word => word.normalize('NFKC').toLocaleLowerCase().replace(/[’‘]/g, "'");
   const words = text => [...text.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)].map(m => ({ text: normalize(m[0]), offset: m.index, length: m[0].length }));
+  function drawingCommand(text){
+    const match=normalize(text).match(/\b(?:draw|sketch|paint)\s+(?:(?:me|us)\s+)?(?:(?:a|an|the|some|little|beautiful|big)\s+)*(.+?)[.!?]*$/);
+    if(!match)return false;
+    const subjects=[[/\b(?:horse|pony)\b/,'horse'],[/\b(?:cow|cattle)\b/,'cow'],[/\b(?:chicken|hen|rooster)\b/,'chicken'],[/\brainbow\b/,'rainbow'],[/\b(?:car|automobile)\b/,'car'],[/\b(?:truck|lorry)\b/,'truck'],[/\b(?:person|human|man|woman|child)\b/,'person'],[/\bbutterfl(?:y|ies)\b/,'butterfly'],[/\b(?:flower|flowers|rose|daisy)\b/,'flower'],[/\b(?:house|home|cottage)\b/,'little house'],[/\b(?:bird|songbird|robin)\b/,'songbird'],[/\b(?:teacup|tea cup|cup)\b/,'teacup'],[/\b(?:sun|cloud|clouds|sunshine)\b/,'sun and cloud'],[/\b(?:mushroom|mushrooms|toadstool)\b/,'mushrooms'],[/\b(?:boat|sailboat|sailing boat|ship)\b/,'sailing boat']];
+    const found=subjects.find(([pattern])=>pattern.test(match[1]));
+    if(!found){status('Try “draw a horse”, cow, chicken, rainbow, car, truck, person, butterfly, flower, house, bird, or boat.');return true;}
+    document.dispatchEvent(new CustomEvent('spectacle:draw',{detail:{subject:found[1]}}));status(`Pencil drawing requested: ${found[1]}.`);return true;
+  }
   function status(text) { $('mic-status').textContent = text; }
   function resetUnderlines() {
     cancelAnimationFrame(underlineFrame); layer?.remove(); nib?.remove();
@@ -96,6 +104,7 @@
         for (let i=event.resultIndex; i<event.results.length; i++) {
           const text = event.results[i][0].transcript; caption += text + ' ';
           if (event.results[i].isFinal) {
+            if(drawingCommand(text))continue;
             const live=$('slide-host').querySelector('.slide[data-live="true"]:not(.exit-forward):not(.exit-back)');
             if(live)document.dispatchEvent(new CustomEvent('spectacle:transcript',{detail:{text}}));
             else underlineTranscript(text);

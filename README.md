@@ -70,6 +70,12 @@ Click **Start presenter mic**, grant microphone access, and speak. A Web Audio w
 
 Choose a speech language before starting. Stop the mic using either mic button. Switching away from the tab also stops recording. Audio is never played back through your speakers. Speech recognition availability varies by browser and may use the browser vendor's online service; Web Audio itself analyzes the microphone locally. Chrome or Edge over HTTPS or localhost is recommended. No transcription is stored by this app. Reduced-motion mode uses immediate underlines.
 
+### Spoken drawing commands
+
+With the presenter mic on, say **“draw a butterfly”**, **“sketch a flower”**, **“draw me a house”**, or **“paint a boat”**. Supported subjects are butterflies, flowers, houses, birds, teacups, sun/clouds, mushrooms, and sailing boats. The pencil draws a centered illustration stroke by stroke, fills enclosed regions, and brings it gently to life. Requests start immediately if the pencil is free, or queue behind the current sketch (up to three waiting). Drawing commands work on any slide and are not added as voice-canvas prose. Motion must be enabled.
+
+Also try **“draw a horse”**, **“draw a cow”**, **“draw a chicken”**, **“draw a rainbow”**, **“draw a car”**, **“draw a truck”**, or **“draw a person”**. Aliases include pony, hen, rooster, lorry, and child. Rainbows fill with a sequence of warm-to-cool colors. These are built-in hand-drawn illustrations, not open-ended AI image generation.
+
 ### Listen & create slides
 
 A blank Markdown slide, or one with `layout: live`, becomes a voice canvas. Start the presenter mic and finalized spoken phrases appear as large, pencil-written lettering. New phrases smoothly scroll earlier words up the screen; older phrases fade and the latest ten are retained. Butterflies, garden effects, and background doodles continue. The example deck includes `008-listen-and-create.md` in `/sides`.
