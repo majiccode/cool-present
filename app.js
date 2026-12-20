@@ -343,10 +343,11 @@
     const generation=slideGeneration;
     drawFrame=requestAnimationFrame(()=>{
       if(generation!==slideGeneration)return;
+      const drawingRoot=section.dataset.live==='true'?writingBody:section;
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
       svg.classList.add('letter-ink');svg.setAttribute('aria-hidden','true');
-      svg.setAttribute('width',section.scrollWidth);svg.setAttribute('height',section.scrollHeight);
-      const sectionRect=section.getBoundingClientRect(), walker=document.createTreeWalker(writingBody,NodeFilter.SHOW_TEXT);
+      svg.setAttribute('width',drawingRoot.scrollWidth);svg.setAttribute('height',drawingRoot.scrollHeight);
+      const sectionRect=drawingRoot.getBoundingClientRect(), walker=document.createTreeWalker(writingBody,NodeFilter.SHOW_TEXT);
       const nodes=[];while(walker.nextNode())if(walker.currentNode.textContent.trim()&&!walker.currentNode.parentElement.closest('svg,pre,code,.chart,.render-error'))nodes.push(walker.currentNode);
       const glyphs=[], wrappers=[];
       nodes.forEach(node=>{
@@ -359,8 +360,8 @@
           const rect=range.getBoundingClientRect();if(!rect.width||!rect.height)continue;
           const traced=traceGlyph(char,font,fontSize,rect.width);
           if(!traced.paths.length)continue;
-          const x=rect.left-sectionRect.left+section.scrollLeft-traced.pad;
-          const y=rect.top-sectionRect.top+section.scrollTop+(rect.height-traced.fontHeight)/2-traced.pad;
+          const x=rect.left-sectionRect.left+drawingRoot.scrollLeft-traced.pad;
+          const y=rect.top-sectionRect.top+drawingRoot.scrollTop+(rect.height-traced.fontHeight)/2-traced.pad;
           const group=document.createElementNS(svg.namespaceURI,'g');group.setAttribute('transform',`translate(${x} ${y})`);
           const mask=document.createElementNS(svg.namespaceURI,'mask'),maskId=`ink-${generation}-${glyphs.length}`;
           mask.id=maskId;mask.setAttribute('maskUnits','userSpaceOnUse');mask.setAttribute('x','0');mask.setAttribute('y','0');mask.setAttribute('width',traced.width);mask.setAttribute('height',traced.height);
@@ -376,7 +377,7 @@
         }
         const span=document.createElement('span');span.className='ink-writing';node.replaceWith(span);span.append(node);wrappers.push(span);
       });
-      section.append(svg);
+      drawingRoot.append(svg);
       const liveWriting=section.dataset.live==='true';
       const totalWeight=glyphs.reduce((sum,g)=>sum+Math.sqrt(g.length),0),duration=liveWriting
         ?Math.min(1800,Math.max(350,glyphs.length*14))
@@ -395,17 +396,17 @@
           stroke.path.style.strokeDashoffset='0';stroke.path.setAttribute('visibility','visible');distance-=stroke.length;
         }
         stroke.path.setAttribute('visibility','visible');stroke.path.style.strokeDashoffset=String(Math.max(0,stroke.length-distance));
-        const p=pointOnContours([stroke.points],distance),s=$('stage').getBoundingClientRect(),r=section.getBoundingClientRect();
+        const p=pointOnContours([stroke.points],distance),s=$('stage').getBoundingClientRect(),r=drawingRoot.getBoundingClientRect();
         const rotation=calligraphy?32:brush?16:24,rad=rotation*Math.PI/180;
         // Align the SVG nib, rather than the tool's bounding box, to the ink.
         const pastel=$('stage').dataset.render==='pastel';
         const nibX=calligraphy?22:pastel?21:brush?14:22,nibY=calligraphy?104:pastel?97:brush?105:102,scale=55/70;
         const localX=nibX*scale-27.5,localY=nibY*scale-43.5;
         const tipX=27.5+localX*Math.cos(rad)-localY*Math.sin(rad),tipY=43.5+localX*Math.sin(rad)+localY*Math.cos(rad);
-        tool.style.left=`${r.left-s.left+g.x+p[0]-section.scrollLeft-tipX}px`;
-        tool.style.top=`${r.top-s.top+g.y+p[1]-section.scrollTop-tipY}px`;
+        tool.style.left=`${r.left-s.left+g.x+p[0]-drawingRoot.scrollLeft-tipX}px`;
+        tool.style.top=`${r.top-s.top+g.y+p[1]-drawingRoot.scrollTop-tipY}px`;
         tool.style.opacity='.97';tool.style.transform=`rotate(${rotation}deg)`;
-        inkTip={x:r.left-s.left+g.x+p[0]-section.scrollLeft,y:r.top-s.top+g.y+p[1]-section.scrollTop,color:g.color,size:g.size,wet:brush};
+        inkTip={x:r.left-s.left+g.x+p[0]-drawingRoot.scrollLeft,y:r.top-s.top+g.y+p[1]-drawingRoot.scrollTop,color:g.color,size:g.size,wet:brush};
         drawFrame=requestAnimationFrame(frame);
       }
       drawFrame=requestAnimationFrame(frame);
@@ -596,7 +597,7 @@
     const heading=document.createElement('h2');heading.textContent=text.slice(0,500);phrase.append(heading);body.append(phrase);
     while(body.children.length>10)body.firstElementChild.remove();
     // Native smooth scrolling moves earlier phrases upward as new words arrive.
-    section.scrollTo({top:Math.max(0,section.scrollHeight-section.clientHeight),behavior:motion?'smooth':'instant'});
+    body.scrollTo({top:Math.max(0,body.scrollHeight-body.clientHeight),behavior:motion?'smooth':'instant'});
     if(motion)animateDrawing(section,phrase);
   });
   const colorsButton=document.createElement('button');colorsButton.id='colors-button';colorsButton.textContent='◉ Colors & palette';$('deck-menu').insertBefore(colorsButton,$('server-deck-button'));colorsButton.addEventListener('click',()=>{closeDeckMenu();syncColorControls();openDialog('colors-dialog');});
@@ -624,7 +625,9 @@
   });
   let touchX,touchY;$('stage').addEventListener('touchstart',event=>{touchX=event.changedTouches[0].clientX;touchY=event.changedTouches[0].clientY;},{passive:true});$('stage').addEventListener('touchend',event=>{const dx=event.changedTouches[0].clientX-touchX,dy=event.changedTouches[0].clientY-touchY;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)showSlide(index+(dx<0?1:-1),dx<0?1:-1);},{passive:true});
   window.addEventListener('hashchange',()=>{const n=Number(location.hash.slice(1))-1;if(Number.isInteger(n))showSlide(n,n>index?1:-1);});
-  document.addEventListener('fullscreenchange',()=>{$('present-button').querySelector('span').textContent=document.fullscreenElement?'Exit fullscreen':'Present';});
+  function keepLiveWordsVisible(){const body=$('slide-host').querySelector('.live-slide .slide-body');if(body)body.scrollTo({top:body.scrollHeight,behavior:'instant'});}
+  document.addEventListener('fullscreenchange',()=>{$('present-button').querySelector('span').textContent=document.fullscreenElement?'Exit fullscreen':'Present';requestAnimationFrame(keepLiveWordsVisible);});
+  window.addEventListener('resize',()=>requestAnimationFrame(keepLiveWordsVisible));
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stopEffects();clearTimeout(playTimer);}else{if(playing)startPlayTimer();if(motion&&index>=0){scheduleDoodles();startLightning();idleTimer=setTimeout(()=>{$('stage').classList.add('idle');animateParticles();},3000);}loadSlides();}});
   let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if($('stage').classList.contains('idle')){cancelAnimationFrame(particleFrame);animateParticles();}},200);});
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',event=>{motion=!event.matches;updateMotion();if(index>=0)showSlide(index,1,true);});
