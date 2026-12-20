@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f7f2">
+  <title>Spectacle — Markdown, made alive.</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='14' fill='%237b51e8'/%3E%3Ctext x='25' y='38' text-anchor='middle' fill='white' font-size='45'%3E✳%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="#1" aria-label="Spectacle, first slide"><span class="brand-mark">✳</span> spectacle<span class="brand-period">.</span></a>
+    <span class="header-divider"></span>
+    <div class="deck-menu-wrap"><button id="deck-button" class="deck-button" title="Deck menu" aria-haspopup="true" aria-expanded="false">The possibility deck <svg viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></svg></button><div id="deck-menu" hidden><button id="menu-overview">▦ Slide overview <span>O</span></button><button id="load-folder-button">↥ Load a folder <span>.md</span></button><button id="server-deck-button">↻ Open /sides deck</button></div></div>
+    <input id="folder-input" type="file" webkitdirectory directory multiple hidden>
+    <div class="header-right"><span class="live-label"><span></span> MARKDOWN, MADE ALIVE</span><button id="present-button" class="present-button"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span>Present</span></button></div>
+  </header>
+
+  <main>
+    <div class="deck-meta"><div><span class="small-star">✧</span> A LITTLE INSPIRATION, A LOT OF POSSIBILITY</div><span class="folder-tag"><svg viewBox="0 0 24 24"><path d="M3 7V5h6l2 2h10v12H3Z"/></svg> /sides <span id="file-count">7 files</span></span></div>
+    <section id="stage" class="stage" aria-label="Presentation slide" tabindex="0">
+      <div id="slide-host"></div>
+      <canvas id="particles" aria-hidden="true"></canvas>
+      <div id="drawing-tool" aria-hidden="true"><svg viewBox="0 0 70 110"><path d="m17 83 10-62 14 2-10 62-9 17Z" fill="#f5c34a" stroke="#443d34" stroke-width="1.7"/><path d="m27 21 2-10q1-6 8-5t6 7l-2 10" fill="#f29ba7" stroke="#443d34" stroke-width="1.7"/><path d="m27 22 14 2-1 7-14-2Z" fill="#c5c8c5" stroke="#443d34"/><path d="m17 83 14 2-9 17Z" fill="#f1dbb9"/><path d="m20 96 5 1-3 5Z" fill="#443d34"/><path d="m31 33-7 45" stroke="#fff3ae" stroke-width="3"/></svg></div>
+      <div class="stage-corner" aria-hidden="true">✳</div>
+    </section>
+
+    <nav class="slide-toolbar" aria-label="Presentation controls">
+      <div class="slide-position"><span id="current-number">01</span><span class="position-slash">/</span><span id="total-number">07</span><span class="toolbar-divider"></span><span id="slide-title">A little spectacle</span></div>
+      <div class="slide-navigation"><button id="previous" class="icon-button" aria-label="Previous slide" title="Previous slide (←)"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button><div id="slide-dots" class="slide-dots"></div><button id="next" class="icon-button next-button" aria-label="Next slide" title="Next slide (→)"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button></div>
+      <div class="utility-controls"><button id="motion-button" class="icon-button active" aria-label="Disable motion" aria-pressed="true" title="Toggle animation"><svg viewBox="0 0 24 24"><path d="m13 3-9 11h7l-1 7 10-12h-7Z"/></svg></button><button id="sound-button" class="icon-button" aria-label="Enable sound" aria-pressed="false" title="Toggle sound"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4Zm5 4 5 6m0-6-5 6"/></svg></button><span class="toolbar-divider"></span><button id="overview-button" class="icon-button" aria-label="Open slide overview" title="Slide overview (O)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button></div>
+    </nav>
+    <div class="effects-strip"><span>✦ ATMOSPHERE</span><div id="effect-choices" aria-label="Particle atmosphere"><button data-effect="garden" class="selected" aria-pressed="true">❀ Country garden</button><button data-effect="spark" aria-pressed="false">✧ Spark</button><button data-effect="fire" aria-pressed="false">♨ Fire</button><button data-effect="smoke" aria-pressed="false">≋ Smoke</button><button data-effect="confetti" aria-pressed="false">✳ Confetti</button><button data-effect="butterflies" aria-pressed="false">ʚɞ Butterflies</button><button data-effect="wild" aria-pressed="false">✦ Go wild</button></div><span class="effect-caption">A little extra magic.</span></div>
+    <div class="render-strip"><label for="render-style">✎ RENDER STYLE</label><select id="render-style"><option value="slide">As written in slide</option><option value="occasional">Occasional calligraphy</option><option value="calligraphy">Calligraphy · ink pen</option><option value="pencil">Pencil sketch</option><option value="watercolour">Watercolour wash</option><option value="oil">Oil painting</option><option value="pastel">Soft pastel</option></select><span id="render-description">Your words, a different medium.</span></div>
+    <div id="autoplay-progress"></div>
+  </main>
+
+  <footer><span>Plain text. <span class="footer-magic">Extraordinary possibilities.</span></span><div><span class="keycap">←</span><span class="keycap">→</span><span>to explore</span><span class="footer-dot">·</span><button id="help-button"><span class="keycap">?</span> shortcuts</button></div><span class="made-with">Made to make you <em>feel.</em> <span>✦</span></span></footer>
+  <dialog id="overview-dialog"><div class="dialog-heading"><div><span class="eyebrow">THE POSSIBILITY DECK</span><h2>A story in seven chapters.</h2></div><button class="icon-button close-dialog" aria-label="Close overview">✕</button></div><div id="overview-grid"></div><div class="overview-footer"><span id="deck-source-note">Add numbered .md files to <strong>/sides</strong>. Watch your ideas come alive.</span><div class="overview-actions"><button id="overview-load-folder">↥ Load a folder</button><button id="refresh-button">↻ Refresh deck</button></div></div></dialog>
+  <dialog id="help-dialog"><div class="dialog-heading"><div><span class="eyebrow">A FEW LITTLE SHORTCUTS</span><h2>You're in control.</h2></div><button class="icon-button close-dialog" aria-label="Close shortcuts">✕</button></div><div class="shortcut-list"><span>Next / previous slide</span><span><kbd>→</kbd> <kbd>←</kbd></span><span>Next slide</span><kbd>Space</kbd><span>First / last slide</span><span><kbd>Home</kbd> <kbd>End</kbd></span><span>Slide overview</span><kbd>O</kbd><span>Fullscreen</span><kbd>F</kbd><span>Autoplay · 12 seconds per slide</span><kbd>P</kbd><span>Replay the drawing</span><kbd>R</kbd><span>Close a panel</span><kbd>Esc</kbd></div><button id="autoplay-button" class="present-button">Start autoplay</button></dialog>
+  <div id="toast" role="status"></div>
+  <div id="announcement" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

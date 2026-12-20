@@ -1,0 +1,77 @@
+# Spectacle
+
+Markdown, made alive. A colorful, dependency-free presentation app built with HTML, CSS, JavaScript, and Node's standard library.
+
+## Start
+
+Run `npm start` and open http://localhost:3000. No installation is needed (Node 18+).
+
+## Make a deck
+
+Place files in `sides/` named `001-my-idea.md`, `002-the-next-chapter.md`, etc. They are automatically discovered, sorted numerically, and refreshed when edited. The folder is named **sides** intentionally.
+
+You can also open the deck dropdown next to the Spectacle logo and choose **Load a folder**. Select a local folder containing numbered Markdown files; they are read directly in your browser and sorted numerically. Images within the selected folder work with relative paths (such as `assets/photo.jpg` or `../photo.jpg`) or folder-root paths (`/assets/photo.jpg`). The folder is not uploaded. Use **Reload folder** in the overview to pick it again after edits, or **Open /sides deck** in the menu to return to the server deck.
+
+Optional frontmatter:
+
+```md
+---
+title: My idea
+theme: lilac
+layout: cover
+eyebrow: THE BIG IDEA
+effect: pencil
+---
+# A big *beautiful idea.*
+
+Your story starts here.
+```
+
+Themes: `cream`, `lilac`, `mint`, `peach`, `night`. Layouts: default, `cover`, `image`. Drawing effects: `pencil`, `brush`. Markdown supports headings, paragraphs, bold, italic, links, images, blockquotes, lists, fenced code, horizontal rules, and tables. Raw HTML is escaped.
+
+Rendering styles: add `style: pencil`, `style: watercolour`, `style: oil`, or `style: pastel` to frontmatter. Each medium changes lettering treatment, surface texture, and the animated drawing tool. The **Render style** dropdown overrides the current deck's medium; select **As written in slide** to restore each slide's own style. These are procedural artistic treatments using native CSS and SVG, not image-generation filters.
+
+Add `style: calligraphy` for flowing lettering written with a gold split-nib ink pen. It uses available system calligraphy fonts, with an italic serif fallback, and the same actual-glyph stroke renderer. **Occasional calligraphy** gives slides 2, 5, 8, etc. a calligraphy treatment while keeping the other slides' own styles. The final sample slide uses calligraphy by default.
+
+Use a fenced `chart` block containing JSON: `{"type":"bar","labels":["Jan","Feb"],"values":[20,80],"label":"Growth","unit":"%"}`. Types: `bar`, `line`, `donut`. Values must be nonnegative; donut segments must have a positive total.
+
+Use a fenced `graph` block: `{"nodes":[{"id":"a","label":"Idea"},{"id":"b","label":"Reality"}],"edges":[["a","b"]]}`.
+
+Images may be local (`/assets/image.svg`) or HTTPS URLs. Keep slides concise so they fit on a screen; longer slides can scroll.
+
+## Controls
+
+- Left / Right arrows, Space: navigate
+- Home / End: first / last slide
+- O: slide overview
+- F: fullscreen
+- P: autoplay (12 seconds per slide)
+- R: replay the drawing
+- ?: keyboard shortcuts
+- Escape: close dialogs / overview
+
+The toolbar also includes motion and sound toggles. Sound is synthesized locally and off by default. Reduced-motion preferences are respected.
+
+## A living canvas
+
+The pencil and brush write the actual browser-rendered letters stroke by stroke. Each glyph is rasterized and thinned to its medial-axis writing paths. The visible nib follows those paths while depositing ink through a glyph-shaped SVG mask, preserving the font's edges and counters. Letter interiors appear underneath the moving tool, without a final fill pop. Fonts are supplied by your system; there are no external font or library requests.
+
+**Country garden** is the default atmosphere: swaying flowers, tiny wandering flies, birds overhead, and butterflies that fly to individual heading letters, land, rest with folded wings, and take off again. Choose **Spark**, **Fire**, **Smoke**, **Confetti**, **Butterflies**, or **Go wild** beneath the slide. Sparks also follow the drawing nib. Go wild mixes all four particle effects and butterflies. The scene becomes more animated when a slide is left idle. Motion can be disabled at any time.
+
+Slide changes crossfade through a drifting halftone-dot veil and soft, glowing bokeh in the outgoing and incoming theme colors. Backward navigation reverses the drift. These transitions also respect the motion toggle and reduced-motion preference.
+
+After a slide has been visible for **10 seconds**, a background pencil starts drawing large, ornate pictures: flowers, birds, butterflies, houses, teacups, clouds, mushrooms, and sailing boats. Each has fine interior details, botanical flourishes, curling ornaments, and layered graphite strokes. Sketches scale with the slide, reaching roughly 290–420 pixels on desktop. The pencil follows every stroke. Up to four faint drawings collect behind the content, with older sketches fading into the paper. Changing slides or turning off motion clears the drawings and cancels the timer; returning from a hidden tab starts a fresh 10-second wait.
+
+Once a doodle is finished, soft colors flood outward inside its enclosed shapes, clipped to the drawn boundaries. The slide surface has procedural paper grain, fine fibers, and shaded edges, without any external textures.
+
+Doodles roam across the whole paper—left, center, right, and offset positions—instead of being confined to the edges. Illustrations target 540–780 pixels, constrained to the viewport, and can extend beyond the paper edge for a full-bleed composition. They remain faint beneath the text.
+
+Every slide also gets occasional branching lightning and flying sparks, with a soft illumination across the paper. The first strike arrives after 2.5–7 seconds; subsequent strikes are randomly spaced 6.5–15 seconds apart. Each strike fades smoothly rather than strobing. Motion-off disables them.
+
+When a paintbrush writes, occasional wet pigment runs start at the actual drawing tip in the letter's color. The paint trickles downward, gathers into a droplet, falls, and makes a small splash. Trails fade into the paper and clear when the slide changes. Pencil, pastel, and ink-pen lettering stay dry.
+
+Background doodles use a calm, visible pencil: strokes take at least 1.2 seconds and longer curves take several seconds, with a 450 ms pencil pause between strokes. Ornamentation is restrained, color fills spread slowly after the sketch is complete, and the pencil rests for nine seconds before starting another drawing.
+
+Finished doodles come to life after a 5.5-second pause, once the color has settled: butterfly wings gently fold and open, a bird's wing flutters, flowers sway, boats rock, and teacup steam drifts. Other subjects have a subtle breathing motion. Ink outlines, pencil echoes, and colored regions move together; the decorative border stays on the paper. Motion starts softly and stops when the slide changes or motion is disabled.
+
+If port 3000 is occupied, run `PORT=3001 npm start` and open http://localhost:3001.
