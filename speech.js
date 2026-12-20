@@ -81,15 +81,15 @@
     stream?.getTracks().forEach(track => track.stop()); stream = null; source?.disconnect(); source = null; analyser = null;
     if (audio) audio.close().catch(() => {}); audio = null;
     const canvas = $('voice-meter'); canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
-    $('presenter-mic').textContent = '♩ Start presenter mic'; $('presenter-mic').setAttribute('aria-pressed','false'); $('presenter-mic').disabled = false;
-    $('header-mic').textContent = '🎙 Start mic'; $('header-mic').setAttribute('aria-pressed','false'); $('header-mic').disabled = false;
+    $('presenter-mic').textContent = '🎙 Talk & transcribe'; $('presenter-mic').setAttribute('aria-pressed','false'); $('presenter-mic').disabled = false;
+    $('header-mic').textContent = '🎙 Talk & transcribe'; $('header-mic').setAttribute('aria-pressed','false'); $('header-mic').disabled = false;
     $('speech-language').disabled = false; $('live-caption-panel').hidden = true; status(message);
   }
   async function start() {
-    document.dispatchEvent(new Event('spectacle:speech-start'));
     if (active || starting) return;
     if (!Recognition) { status('Live speech recognition is unavailable here. Try Chrome or Edge.'); return; }
     if (!navigator.mediaDevices?.getUserMedia) { status('Microphone access needs HTTPS or localhost.'); return; }
+    document.dispatchEvent(new Event('spectacle:speech-start'));
     starting = true; const attempt = ++session; $('presenter-mic').disabled = true; $('header-mic').disabled = true; status('Requesting microphone access…');
     try {
       const mic = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
@@ -127,6 +127,9 @@
     } catch (error) { if (attempt === session) stop(error.name === 'NotAllowedError' ? 'Microphone permission was denied.' : 'Could not start the microphone. Check your browser permissions.'); }
   }
   $('presenter-mic').addEventListener('click', () => active ? stop() : start());
+  $('presenter-mic').textContent='🎙 Talk & transcribe';
+  const dock=document.createElement('div');dock.className='audio-controls';
+  const speechStrip=document.querySelector('.presenter-strip');speechStrip.before(dock);dock.append(speechStrip,document.querySelector('.music-strip'));
   $('header-mic').addEventListener('click', () => active ? stop() : start());
   $('stop-presenter-mic').addEventListener('click', () => stop());
   document.addEventListener('spectacle:music-start',()=>stop('Music mode on · speech captions paused.'));

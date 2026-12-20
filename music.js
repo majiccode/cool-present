@@ -18,7 +18,7 @@
   function stop(message='Sing or hum a melody'){
     session++;active=false;cancelAnimationFrame(frame);stream?.getTracks().forEach(t=>t.stop());stream=null;
     source?.disconnect();source=null;oscillator?.stop();oscillator=null;if(context)context.close().catch(()=>{});context=null;gain=null;analyser=null;
-    button.disabled=false;button.textContent='♫ Music → chiptune';button.setAttribute('aria-pressed','false');display.textContent=message;candidate=null;stable=0;
+    button.disabled=false;button.textContent='♫ Sing → chiptune';button.setAttribute('aria-pressed','false');display.textContent=message;candidate=null;stable=0;
   }
   async function start(){
     document.dispatchEvent(new Event('spectacle:music-start'));const attempt=++session;button.disabled=true;display.textContent='Requesting microphone…';
@@ -38,6 +38,7 @@
     }catch(error){if(attempt===session)stop(error.name==='NotAllowedError'?'Microphone permission denied.':'Could not start music mode. Use HTTPS or localhost.');}
   }
   button.addEventListener('click',()=>active?stop():start());
+  button.textContent='♫ Sing → chiptune';
   volume.addEventListener('input',()=>{if(gain&&context)gain.gain.setTargetAtTime(active&&stable>=2?Number(volume.value)/100*.12:0,context.currentTime,.03);});
   document.addEventListener('spectacle:speech-start',()=>stop());document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});window.addEventListener('pagehide',()=>stop());
 })();

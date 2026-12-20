@@ -66,6 +66,8 @@ The toolbar also includes motion and sound toggles. Sound is synthesized locally
 
 ## Music → chiptune
 
+The audio dock has two separate choices: **Talk & transcribe** for live words and drawing commands, and **Sing → chiptune** for melody following. Both remain visible in fullscreen Present mode. Clicking Talk stops the synth and starts speech recognition; clicking Sing pauses speech and starts music analysis. The top-right Talk button also starts speech directly.
+
 Click **Music → chiptune**, allow the mic, and sing, hum, whistle, or play a single-note melody. A local autocorrelation pitch detector finds steady notes and quantizes them to a square-wave 8-bit synth, displaying note names. Set synth volume with the slider; headphones reduce feedback. Silence or unpitched sound mutes the synth. Speech mode and music mode are mutually exclusive, and hiding the tab stops the mic and synth.
 
 This is a live monophonic melody follower, not full-song transcription. Singing and speech cannot reliably be distinguished automatically; choose the mode yourself. Chords, drums, noisy recordings, and pitch changes can confuse the detector. Music analysis happens locally without a speech service.
