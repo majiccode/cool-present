@@ -8,6 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='14' fill='%237b51e8'/%3E%3Ctext x='25' y='38' text-anchor='middle' fill='white' font-size='45'%3E✳%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
+  <script src="speech.js" defer></script>
 </head>
 <body>
   <header class="app-header">
@@ -15,7 +16,7 @@
     <span class="header-divider"></span>
     <div class="deck-menu-wrap"><button id="deck-button" class="deck-button" title="Deck menu" aria-haspopup="true" aria-expanded="false">The possibility deck <svg viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></svg></button><div id="deck-menu" hidden><button id="menu-overview">▦ Slide overview <span>O</span></button><button id="load-folder-button">↥ Load a folder <span>.md</span></button><button id="server-deck-button">↻ Open /sides deck</button></div></div>
     <input id="folder-input" type="file" webkitdirectory directory multiple hidden>
-    <div class="header-right"><span class="live-label"><span></span> MARKDOWN, MADE ALIVE</span><button id="present-button" class="present-button"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span>Present</span></button></div>
+    <div class="header-right"><span class="live-label"><span></span> MARKDOWN, MADE ALIVE</span><button id="header-mic" class="header-mic" aria-pressed="false">🎙 Start mic</button><button id="present-button" class="present-button"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span>Present</span></button></div>
   </header>
 
   <main>
@@ -34,6 +35,8 @@
     </nav>
     <div class="effects-strip"><span>✦ ATMOSPHERE</span><div id="effect-choices" aria-label="Particle atmosphere"><button data-effect="garden" class="selected" aria-pressed="true">❀ Country garden</button><button data-effect="spark" aria-pressed="false">✧ Spark</button><button data-effect="fire" aria-pressed="false">♨ Fire</button><button data-effect="smoke" aria-pressed="false">≋ Smoke</button><button data-effect="confetti" aria-pressed="false">✳ Confetti</button><button data-effect="butterflies" aria-pressed="false">ʚɞ Butterflies</button><button data-effect="wild" aria-pressed="false">✦ Go wild</button></div><span class="effect-caption">A little extra magic.</span></div>
     <div class="render-strip"><label for="render-style">✎ RENDER STYLE</label><select id="render-style"><option value="slide">As written in slide</option><option value="occasional">Occasional calligraphy</option><option value="calligraphy">Calligraphy · ink pen</option><option value="pencil">Pencil sketch</option><option value="watercolour">Watercolour wash</option><option value="oil">Oil painting</option><option value="pastel">Soft pastel</option></select><span id="render-description">Your words, a different medium.</span></div>
+    <div class="presenter-strip"><button id="presenter-mic" aria-pressed="false">♩ Start presenter mic</button><canvas id="voice-meter" width="150" height="28" aria-hidden="true"></canvas><label for="speech-language" class="sr-only">Speech language</label><select id="speech-language"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="fr-FR">Français</option><option value="de-DE">Deutsch</option><option value="es-ES">Español</option></select><span id="mic-status" role="status">Say your slide. Watch it come alive.</span></div>
+    <aside id="live-caption-panel" hidden aria-label="Presenter live captions"><span class="caption-label">● LIVE CAPTIONS</span><p id="live-captions" aria-live="polite"></p><button id="stop-presenter-mic" aria-label="Stop microphone">■ Stop mic</button></aside>
     <div id="autoplay-progress"></div>
   </main>
 

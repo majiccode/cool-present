@@ -4,7 +4,7 @@ const path = require('node:path');
 async function build() {
   const output = path.join(__dirname, 'dist');
   await fs.mkdir(output, { recursive: true });
-  for (const name of ['index.html', 'styles.css', 'app.js', 'assets', 'sides']) {
+  for (const name of ['index.html', 'styles.css', 'app.js', 'speech.js', 'assets', 'sides']) {
     await fs.cp(path.join(__dirname, name), path.join(output, name), { recursive: true });
   }
   const names = (await fs.readdir(path.join(__dirname, 'sides')))

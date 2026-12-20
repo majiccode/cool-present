@@ -314,6 +314,10 @@
     }else old.remove();}
     const section=document.createElement('article');section.className=`slide ${slide.meta.layout==='cover'?'cover':''} ${slide.meta.layout==='image'?'image-layout':''} ${motion&&!replay?`enter-${direction>0?'forward':'back'}`:''}`;
     section.setAttribute('aria-label',slide.title);section.innerHTML=`<div class="eyebrow">${escape(slide.meta.eyebrow||'A NEW POSSIBILITY')}</div><div class="slide-body">${markdown(slide.markdown)}</div>${slide.meta.layout==='cover'?coverArt().replace('202 212 247 205','202 212 247 205 247 205'):''}<div class="slide-stamp">✳ &nbsp; THE POSSIBILITY DECK</div>`;
+    if(slide.meta.layout==='live'||!slide.markdown.trim()){
+      section.dataset.live='true';section.classList.add('live-slide');
+      const hint=document.createElement('div');hint.className='live-slide-hint';hint.innerHTML='<span>✧</span><h2>A blank page.<br>A beautiful beginning.</h2><p>Start the presenter mic, then speak.<br>Your words will be drawn here.</p>';section.append(hint);
+    }
     if(slide.meta.layout==='image'){const image=section.querySelector('.slide-body img');if(image){const wrap=document.createElement('div');wrap.className='image-wrap';wrap.append(image);section.append(wrap);const p=section.querySelector('.slide-body p:empty');if(p)p.remove();}}
     resolveLocalImages(section,slide);
     section.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{const note=document.createElement('div');note.className='render-error';note.textContent=`Image unavailable: ${img.alt || img.getAttribute('src')}`;img.replaceWith(note);},{once:true}));
@@ -326,8 +330,9 @@
     history.replaceState(null,'',`#${index+1}`);document.title=`${slide.title} — Spectacle`;
     if(motion){animateDrawing(section);particleBurst=true;animateParticles();scheduleDoodles();startLightning();}
     if(sound)chime();if(playing)startPlayTimer();
+    document.dispatchEvent(new CustomEvent('spectacle:slide',{detail:{generation:slideGeneration}}));
   }
-  function animateDrawing(section) {
+  function animateDrawing(section, writingBody = section.querySelector('.slide-body')) {
     const tool=$('drawing-tool'), brush=$('stage').classList.contains('brush-mode');
     tool.innerHTML=brush?`<svg viewBox="0 0 70 110"><path d="m24 68 8-57q2-8 7-7t4 9L37 70" fill="#a57250" stroke="#513d34" stroke-width="1.5"/><path d="m24 65 14 2-2 15-14-2Z" fill="#c7c8ca" stroke="#513d34"/><path d="M22 79q-12 9-8 26 15-6 21-24" fill="#7952ce" stroke="#513d34" stroke-width="1.5"/><path d="m24 87-7 13" stroke="#b79bef" stroke-width="2"/></svg>`:`<svg viewBox="0 0 70 110"><path d="m17 83 10-62 14 2-10 62-9 17Z" fill="#f5c34a" stroke="#443d34" stroke-width="1.7"/><path d="m27 21 2-10q1-6 8-5t6 7l-2 10" fill="#f29ba7" stroke="#443d34" stroke-width="1.7"/><path d="m27 22 14 2-1 7-14-2Z" fill="#c5c8c5" stroke="#443d34"/><path d="m17 83 14 2-9 17Z" fill="#f1dbb9"/><path d="m20 96 5 1-3 5Z" fill="#443d34"/><path d="m31 33-7 45" stroke="#fff3ae" stroke-width="3"/></svg>`;
     if($('stage').dataset.render==='pastel')tool.innerHTML='<svg viewBox="0 0 70 110"><path d="m22 20 24 4-13 75-24-4Z" fill="#b394dc" stroke="#715091" stroke-width="1.5"/><path d="m22 20 10-7 14 11-24-4" fill="#d9c2f0"/><path d="m17 45 24 4-5 30-24-4Z" fill="#efe2f5"/><path d="m17 48 24 4m-24 19 20 3" stroke="#bba3d1"/></svg>';
@@ -341,7 +346,7 @@
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
       svg.classList.add('letter-ink');svg.setAttribute('aria-hidden','true');
       svg.setAttribute('width',section.scrollWidth);svg.setAttribute('height',section.scrollHeight);
-      const sectionRect=section.getBoundingClientRect(), walker=document.createTreeWalker(section.querySelector('.slide-body'),NodeFilter.SHOW_TEXT);
+      const sectionRect=section.getBoundingClientRect(), walker=document.createTreeWalker(writingBody,NodeFilter.SHOW_TEXT);
       const nodes=[];while(walker.nextNode())if(walker.currentNode.textContent.trim()&&!walker.currentNode.parentElement.closest('svg,pre,code,.chart,.render-error'))nodes.push(walker.currentNode);
       const glyphs=[], wrappers=[];
       nodes.forEach(node=>{
@@ -579,6 +584,18 @@
   $('menu-overview').addEventListener('click',()=>{closeDeckMenu();openDialog('overview-dialog');});$('load-folder-button').addEventListener('click',pickFolder);$('overview-load-folder').addEventListener('click',pickFolder);
   $('folder-input').addEventListener('change',event=>loadFolder([...event.target.files]));
   $('render-style').addEventListener('change',event=>{renderOverride=event.target.value;if(index>=0)showSlide(index,1,true);});
+  document.addEventListener('spectacle:transcript',event=>{
+    const section=$('slide-host').querySelector('.slide[data-live="true"]:not(.exit-forward):not(.exit-back)');
+    const text=String(event.detail?.text||'').trim();if(!section||!text)return;
+    cancelAnimationFrame(drawFrame);section.querySelectorAll('.ink-writing').forEach(span=>span.replaceWith(...span.childNodes));section.querySelectorAll('.letter-ink').forEach(svg=>svg.remove());
+    section.querySelector('.live-slide-hint')?.remove();
+    const body=section.querySelector('.slide-body'),phrase=document.createElement('div');phrase.className='live-phrase';
+    const heading=document.createElement('h2');heading.textContent=text.slice(0,500);phrase.append(heading);body.append(phrase);
+    while(body.children.length>10)body.firstElementChild.remove();
+    // Native smooth scrolling moves earlier phrases upward as new words arrive.
+    section.scrollTo({top:Math.max(0,section.scrollHeight-section.clientHeight),behavior:motion?'smooth':'instant'});
+    if(motion)animateDrawing(section,phrase);
+  });
   const colorsButton=document.createElement('button');colorsButton.id='colors-button';colorsButton.textContent='◉ Colors & palette';$('deck-menu').insertBefore(colorsButton,$('server-deck-button'));colorsButton.addEventListener('click',()=>{closeDeckMenu();syncColorControls();openDialog('colors-dialog');});
   const quickColors=document.createElement('button');quickColors.className='colors-quick-button';quickColors.textContent='◉ Colors & palette';quickColors.addEventListener('click',()=>{syncColorControls();openDialog('colors-dialog');});document.querySelector('.render-strip').append(quickColors);
   $('base-palette').addEventListener('change',event=>{colorSettings.base=event.target.value;updateColors();});

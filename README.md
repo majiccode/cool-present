@@ -64,6 +64,16 @@ Images may be local (`/assets/image.svg`) or HTTPS URLs. Keep slides concise so 
 
 The toolbar also includes motion and sound toggles. Sound is synthesized locally and off by default. Reduced-motion preferences are respected.
 
+## Presenter mic & live captions
+
+Click **Start presenter mic**, grant microphone access, and speak. A Web Audio waveform responds to your voice; the browser's Web Speech recognition produces live captions. Finalized spoken words that match words on the current slide are underlined by a visible pencil or brush. Matching ignores capitalization and punctuation and keeps accents; it matches words, not partial substrings. Each occurrence is underlined once per slide. Changing slides clears the underlines; the mic continues listening.
+
+Choose a speech language before starting. Stop the mic using either mic button. Switching away from the tab also stops recording. Audio is never played back through your speakers. Speech recognition availability varies by browser and may use the browser vendor's online service; Web Audio itself analyzes the microphone locally. Chrome or Edge over HTTPS or localhost is recommended. No transcription is stored by this app. Reduced-motion mode uses immediate underlines.
+
+### Listen & create slides
+
+A blank Markdown slide, or one with `layout: live`, becomes a voice canvas. Start the presenter mic and finalized spoken phrases appear as large, pencil-written lettering. New phrases smoothly scroll earlier words up the screen; older phrases fade and the latest ten are retained. Butterflies, garden effects, and background doodles continue. The example deck includes `008-listen-and-create.md` in `/sides`.
+
 ## A living canvas
 
 The pencil and brush write the actual browser-rendered letters stroke by stroke. Each glyph is rasterized and thinned to its medial-axis writing paths. The visible nib follows those paths while depositing ink through a glyph-shaped SVG mask, preserving the font's edges and counters. Letter interiors appear underneath the moving tool, without a final fill pop. Fonts are supplied by your system; there are no external font or library requests.
