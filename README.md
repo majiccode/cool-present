@@ -74,6 +74,8 @@ Choose a speech language before starting. Stop the mic using either mic button. 
 
 A blank Markdown slide, or one with `layout: live`, becomes a voice canvas. Start the presenter mic and finalized spoken phrases appear as large, pencil-written lettering. New phrases smoothly scroll earlier words up the screen; older phrases fade and the latest ten are retained. Butterflies, garden effects, and background doodles continue. The example deck includes `008-listen-and-create.md` in `/sides`.
 
+Live phrases use a fast writing pass (roughly 0.35–1.8 seconds, depending on length) to keep pace with speech. Background doodles retain their slow sketching pace.
+
 ## A living canvas
 
 The pencil and brush write the actual browser-rendered letters stroke by stroke. Each glyph is rasterized and thinned to its medial-axis writing paths. The visible nib follows those paths while depositing ink through a glyph-shaped SVG mask, preserving the font's edges and counters. Letter interiors appear underneath the moving tool, without a final fill pop. Fonts are supplied by your system; there are no external font or library requests.

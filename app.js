@@ -377,9 +377,12 @@
         const span=document.createElement('span');span.className='ink-writing';node.replaceWith(span);span.append(node);wrappers.push(span);
       });
       section.append(svg);
-      const totalWeight=glyphs.reduce((sum,g)=>sum+Math.sqrt(g.length),0),duration=Math.min(calligraphy?26000:22000,Math.max(6000,glyphs.length*(calligraphy?110:85)));
+      const liveWriting=section.dataset.live==='true';
+      const totalWeight=glyphs.reduce((sum,g)=>sum+Math.sqrt(g.length),0),duration=liveWriting
+        ?Math.min(1800,Math.max(350,glyphs.length*14))
+        :Math.min(calligraphy?26000:22000,Math.max(6000,glyphs.length*(calligraphy?110:85)));
       let elapsed=0;glyphs.forEach(g=>{g.start=elapsed;g.duration=Math.sqrt(g.length)/Math.max(1,totalWeight)*duration;elapsed+=g.duration;});
-      const start=performance.now()+180;let current=0;
+      const start=performance.now()+(liveWriting?0:180);let current=0;
       function frame(now){
         if(generation!==slideGeneration)return;
         const t=now-start;if(t<0){drawFrame=requestAnimationFrame(frame);return;}
