@@ -2,9 +2,15 @@
 
 Markdown, made alive. A colorful, dependency-free presentation app built with HTML, CSS, JavaScript, and Node's standard library.
 
+**Launch the web app:** https://majiccode.github.io/cool-present/
+
+The hosted app includes the sample deck and can load your local Markdown folder directly in the browser. No server or installation is required to present your own folder. Pushes to `main` automatically build and deploy GitHub Pages.
+
 ## Start
 
 Run `npm start` and open http://localhost:3000. No installation is needed (Node 18+).
+
+`npm run build` creates `dist/`, including a generated `slides.json` manifest for static hosting. The Node server discovers `/sides` dynamically during local development.
 
 ## Make a deck
 
@@ -28,6 +34,12 @@ Your story starts here.
 ```
 
 Themes: `cream`, `lilac`, `mint`, `peach`, `night`. Layouts: default, `cover`, `image`. Drawing effects: `pencil`, `brush`. Markdown supports headings, paragraphs, bold, italic, links, images, blockquotes, lists, fenced code, horizontal rules, and tables. Raw HTML is escaped.
+
+## Colors & palettes
+
+Open **Colors & palette** from the deck menu or beside the render-style selector. Choose a deck-wide base scheme (cream, lilac, mint, peach, night, ocean, rose, or graphite), and optionally set custom background and accent colors. Changes apply immediately to slides, overview thumbnails, lettering, doodles, and transition glows. Settings are remembered in this browser; **Reset to slide colors** restores individual slide themes.
+
+Slides can set `theme: ocean` (or another theme), `background: "#f2eadb"`, and `accent: "#b54e71"` in frontmatter. Colors use six-digit hex values. Custom UI colors take precedence over frontmatter; frontmatter colors take precedence over the base scheme. Text automatically switches to light or dark when the background is customized.
 
 Rendering styles: add `style: pencil`, `style: watercolour`, `style: oil`, or `style: pastel` to frontmatter. Each medium changes lettering treatment, surface texture, and the animated drawing tool. The **Render style** dropdown overrides the current deck's medium; select **As written in slide** to restore each slide's own style. These are procedural artistic treatments using native CSS and SVG, not image-generation filters.
 

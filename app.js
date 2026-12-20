@@ -7,6 +7,25 @@
   let atmosphere='garden', inkTip=null, particleBurst=false;
   let localDeck=false, localAssets=new Map(), localObjectURLs=[], localFolderName='', loadingFolder=false;
   let renderOverride='slide';
+  Object.assign(themes,{ocean:['#e5eef4','#286da0','#253749'],rose:['#f5e6ec','#ab4d79','#432c38'],mono:['#eceae5','#55545c','#29292e']});
+  let colorSettings={base:'slide',background:null,accent:null},currentColors=themes.cream;
+  try{const saved=JSON.parse(localStorage.getItem('spectacle-colors')||'null');if(saved)colorSettings={base:saved.base==='slide'||themes[saved.base]?saved.base:'slide',background:validColor(saved.background),accent:validColor(saved.accent)};}catch{}
+  function validColor(value){return typeof value==='string'&&/^#[\da-f]{6}$/i.test(value)?value.toLowerCase():null;}
+  function readableInk(bg){const rgb=bg.slice(1).match(/../g).map(n=>{const v=parseInt(n,16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.36?'#292a30':'#fff4df';}
+  function slideColors(slide){
+    const palette=themes[colorSettings.base==='slide'?(slide?.theme||'cream'):colorSettings.base]||themes.cream;
+    const bg=colorSettings.background||validColor(slide?.meta.background)||palette[0],accent=colorSettings.accent||validColor(slide?.meta.accent)||palette[1];
+    return [bg,accent,bg!==palette[0]?readableInk(bg):palette[2]];
+  }
+  function syncColorControls(){
+    $('base-palette').value=colorSettings.base;
+    for(const field of ['background','accent']){const color=colorSettings[field]||currentColors[field==='background'?0:1];$(`custom-${field}-enabled`).checked=!!colorSettings[field];$(`custom-${field}`).value=color;$(`${field}-value`).textContent=color;}
+    const preview=$('palette-preview');preview.style.background=currentColors[0];preview.style.color=currentColors[2];preview.style.setProperty('--preview-accent',currentColors[1]);
+  }
+  function updateColors(){
+    try{localStorage.setItem('spectacle-colors',JSON.stringify(colorSettings));}catch{}
+    if(index>=0){rebuildNavigation();showSlide(index,1,true);}else{currentColors=slideColors();syncColorControls();}
+  }
   let doodleTimer, doodleFrame;
   let lightningFrame;
   function startLightning(){
@@ -45,6 +64,7 @@
   const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const safeURL = value => {
     const url = String(value).trim();
+    if (!localDeck&&url.startsWith('/')&&!url.startsWith('//')) return new URL(url.slice(1),new URL('.',location.href)).href;
     if (/^(https?:\/\/|\/(?!\/)|\.\.?\/|#)/i.test(url)) return url;
     if (!/^[a-z][a-z\d+.-]*:/i.test(url) && !url.startsWith('//') && !/[\\\x00-\x20]/.test(url)) return url;
     return '#';
@@ -157,7 +177,7 @@
   }
   const coverArt = () => `<svg class="cover-art" viewBox="0 0 440 480" aria-hidden="true"><defs><linearGradient id="blob" x2=".8" y2="1"><stop stop-color="#e0d4f1"/><stop offset="1" stop-color="#c1aceb"/></linearGradient></defs><g class="floating"><path d="M118 126C130 70 254 44 306 95S392 176 360 256 255 387 172 351 54 265 76 203Z" fill="url(#blob)" opacity=".66"/><path class="orbit scribble" d="M55 207C83 101 327 54 375 176S190 390 95 311 121 99 251 113 413 286 278 325 68 258 143 174 319 156 311 244 203 300 170 241 243 164 267 224 201 269 202 212 247 205"/></g><g fill="none" stroke="#7b51e8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path class="scribble" d="M141 187C121 146 144 105 184 105 206 73 253 90 265 119 307 126 318 169 293 199L237 270 230 293 191 295 187 272Z"/><path class="scribble" d="m190 297 41-2m-39 10 37-1m-33 10 29-1m-22 9h13m-15-41-9-74c-19-2-25-26-11-28 14-3 18 28 17 29 15 7 40-2 39-15-1-25-23-10-19 4l-2 84"/><path class="scribble" d="m136 101-13-18m76-10-1-21m74 39 14-17m28 62 22-6m-210 33-25 3m27 56-17 15m184-7 19 12"/></g><g class="art-spark" fill="#7b51e8"><path d="M341 67q4 25 24 29-21 4-24 28-4-23-25-28 23-4 25-29Z"/><path d="M80 312q3 18 18 21-16 3-18 21-3-17-18-21 16-3 18-21Z"/></g><g class="floating-alt"><path d="M343 307q-17 41-62 48m7-13-9 14 20 1" stroke="#8d7bad" fill="none" stroke-width="1.5" stroke-linecap="round"/><text class="art-label" x="267" y="390" transform="rotate(-9 267 390)">a bright idea.</text><path d="m67 101 10-3m-5-5 1 11m286 170 12-3m-7-5 2 13" stroke="#bba0da" stroke-width="2"/><circle cx="105" cy="372" r="4" fill="#c3b4d7"/><circle cx="337" cy="39" r="3" fill="#d2c3e1"/></g></svg>`;
   function toast(message) { $('toast').textContent=message; $('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2500); }
-  function applyTheme(theme) {const [bg,accent,ink]=themes[theme];$('stage').style.setProperty('--slide-bg',bg);$('stage').style.setProperty('--accent',accent);$('stage').style.setProperty('--slide-ink',ink);}
+  function applyTheme(slide) {currentColors=slideColors(slide);const [bg,accent,ink]=currentColors;$('stage').style.setProperty('--slide-bg',bg);$('stage').style.setProperty('--accent',accent);$('stage').style.setProperty('--slide-ink',ink);document.body.style.setProperty('--purple',accent);syncColorControls();}
   function stopEffects() {clearTimeout(idleTimer);clearTimeout(doodleTimer);cancelAnimationFrame(lightningFrame);cancelAnimationFrame(doodleFrame);cancelAnimationFrame(drawFrame);cancelAnimationFrame(particleFrame);inkTip=null;$('drawing-tool').style.opacity=0;$('stage').classList.remove('idle');document.querySelectorAll('.lightning-canvas,.slide-transition,.background-doodles,.doodle-pencil').forEach(el=>el.remove());document.querySelectorAll('.ink-writing').forEach(span=>span.replaceWith(...span.childNodes));document.querySelectorAll('.letter-ink').forEach(svg=>svg.remove());const ctx=$('particles').getContext('2d');ctx.clearRect(0,0,$('particles').width,$('particles').height);}
   function scheduleDoodles(){
     clearTimeout(doodleTimer);const generation=slideGeneration;
@@ -270,7 +290,7 @@
   function transitionVeil(direction, previousTheme, nextTheme) {
     const veil=document.createElement('div');veil.className='slide-transition';veil.setAttribute('aria-hidden','true');
     veil.style.setProperty('--travel',direction>0?'1':'-1');
-    veil.style.setProperty('--old-glow',themes[previousTheme][1]);veil.style.setProperty('--new-glow',themes[nextTheme][1]);
+    veil.style.setProperty('--old-glow',previousTheme[1]);veil.style.setProperty('--new-glow',nextTheme[1]);
     const dots=document.createElement('div');dots.className='halftone-veil';veil.append(dots);
     for(let i=0;i<18;i++){
       const orb=document.createElement('i');orb.className='bokeh-orb';
@@ -283,13 +303,13 @@
   }
   function showSlide(next, direction = 1, replay = false) {
     if (!slides.length || next<0 || next>=slides.length || (next===index&&!replay)) return;
-    const previousTheme=slides[index]?.theme;
+    const previousTheme=[...currentColors];
     stopEffects(); slideGeneration++; index=next;
-    const slide=slides[index];applyTheme(slide.theme);const host=$('slide-host');
+    const slide=slides[index];applyTheme(slide);const host=$('slide-host');
     // Limit transition layers even during very rapid keyboard navigation.
     host.querySelectorAll('.exit-forward,.exit-back').forEach(el=>el.remove());
     const old=host.querySelector('.slide');if(old){if(motion&&!replay){
-      const [bg,accent,ink]=themes[previousTheme||slide.theme];old.style.background=bg;old.style.setProperty('--accent',accent);old.style.setProperty('--slide-ink',ink);
+      const [bg,accent,ink]=previousTheme;old.style.background=bg;old.style.setProperty('--accent',accent);old.style.setProperty('--slide-ink',ink);
       old.classList.remove('enter-forward','enter-back');old.classList.add(`exit-${direction>0?'forward':'back'}`);old.setAttribute('aria-hidden','true');old.inert=true;setTimeout(()=>old.remove(),1100);
     }else old.remove();}
     const section=document.createElement('article');section.className=`slide ${slide.meta.layout==='cover'?'cover':''} ${slide.meta.layout==='image'?'image-layout':''} ${motion&&!replay?`enter-${direction>0?'forward':'back'}`:''}`;
@@ -298,7 +318,7 @@
     resolveLocalImages(section,slide);
     section.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{const note=document.createElement('div');note.className='render-error';note.textContent=`Image unavailable: ${img.alt || img.getAttribute('src')}`;img.replaceWith(note);},{once:true}));
     host.append(section);applyRenderStyle(slide);
-    if(old&&motion&&!replay)transitionVeil(direction,previousTheme||slide.theme,slide.theme);
+    if(old&&motion&&!replay)transitionVeil(direction,previousTheme,currentColors);
     $('current-number').textContent=String(index+1).padStart(2,'0');$('slide-title').textContent=slide.title;$('previous').disabled=index===0;$('next').disabled=index===slides.length-1;
     document.querySelectorAll('.slide-dot').forEach((dot,i)=>{dot.classList.toggle('active',i===index);dot.setAttribute('aria-current',i===index?'step':'false');});
     document.querySelectorAll('.overview-card').forEach((card,i)=>card.classList.toggle('selected',i===index));
@@ -463,7 +483,7 @@
         nextPaint=now+1100+Math.random()*1600;
         if(Math.random()<.72&&paintRuns.length<12){
           const size=inkTip.size||30;
-          paintRuns.push({x:inkTip.x,y:inkTip.y,color:inkTip.color||themes[slides[index].theme][1],start:now,length:0,max:Math.min(110,18+size*.65+Math.random()*32),width:1.4+Math.random()*2.8,phase:Math.random()*6,drop:null,splash:null});
+          paintRuns.push({x:inkTip.x,y:inkTip.y,color:inkTip.color||currentColors[1],start:now,length:0,max:Math.min(110,18+size*.65+Math.random()*32),width:1.4+Math.random()*2.8,phase:Math.random()*6,drop:null,splash:null});
           canvas.dataset.paintRuns=String(Number(canvas.dataset.paintRuns)+1);
         }
       }
@@ -535,11 +555,11 @@
     $('overview-dialog').querySelector('h2').textContent=`A story in ${slides.length} chapters.`;
     $('slide-dots').replaceChildren();$('overview-grid').replaceChildren();
     slides.forEach((slide,i)=>{const dot=document.createElement('button');dot.className='slide-dot';dot.setAttribute('aria-label',`Slide ${i+1}: ${slide.title}`);dot.title=slide.title;dot.addEventListener('click',()=>showSlide(i,i>index?1:-1));$('slide-dots').append(dot);
-      const card=document.createElement('button');card.className='overview-card';const [bg,accent,ink]=themes[slide.theme];card.style.background=bg;card.style.setProperty('--accent',accent);card.style.setProperty('--slide-ink',ink);const title=slide.markdown.match(/^#\s+(.+)$/m)?.[1]||slide.title;card.innerHTML=`<span class="mini-number">${String(i+1).padStart(2,'0')} / ${escape(slide.meta.effect||'pencil')}</span><h3>${inline(title)}</h3><span class="mini-file">${escape(slide.name)}</span>`;card.setAttribute('aria-label',`Go to slide ${i+1}: ${slide.title}`);card.addEventListener('click',()=>{$('overview-dialog').close();showSlide(i,i>index?1:-1);});$('overview-grid').append(card);});
+      const card=document.createElement('button');card.className='overview-card';const [bg,accent,ink]=slideColors(slide);card.style.background=bg;card.style.setProperty('--accent',accent);card.style.setProperty('--slide-ink',ink);const title=slide.markdown.match(/^#\s+(.+)$/m)?.[1]||slide.title;card.innerHTML=`<span class="mini-number">${String(i+1).padStart(2,'0')} / ${escape(slide.meta.effect||'pencil')}</span><h3>${inline(title)}</h3><span class="mini-file">${escape(slide.name)}</span>`;card.setAttribute('aria-label',`Go to slide ${i+1}: ${slide.title}`);card.addEventListener('click',()=>{$('overview-dialog').close();showSlide(i,i>index?1:-1);});$('overview-grid').append(card);});
   }
   async function loadSlides(manual=false) {
     if(localDeck||loadingFolder)return;
-    try { const response=await fetch('/api/slides',{cache:'no-store'});if(!response.ok)throw Error('Unable to discover slide files');const files=await response.json();if(localDeck||loadingFolder)return;if(!Array.isArray(files))throw Error('Invalid slide manifest');const signature=JSON.stringify(files);
+    try { const response=await fetch(document.documentElement.dataset.static==='true'?'slides.json':'api/slides',{cache:'no-store'});if(!response.ok)throw Error('Unable to discover slide files');const files=await response.json();if(localDeck||loadingFolder)return;if(!Array.isArray(files))throw Error('Invalid slide manifest');const signature=JSON.stringify(files);
       if(signature===previousSignature){if(manual)toast('Your deck is up to date.');return;}
       const currentName=slides[index]?.name,oldContent=slides[index]?.markdown,oldMeta=JSON.stringify(slides[index]?.meta);slides=files.map(parseSlide);previousSignature=signature;rebuildNavigation();
       if(!slides.length){stopEffects();setPlaying(false);index=-1;$('slide-host').innerHTML='<article class="slide"><div class="eyebrow">A BLANK PAGE. A NEW POSSIBILITY.</div><div class="slide-body"><h1>Your story starts <em>here.</em></h1><p>Add a file like <code>001-my-idea.md</code> to <code>/sides</code>.<br>Your slides will appear automatically.</p></div></article>';$('current-number').textContent='00';$('slide-title').textContent='Waiting for your first idea';$('previous').disabled=true;$('next').disabled=true;return;}
@@ -559,6 +579,14 @@
   $('menu-overview').addEventListener('click',()=>{closeDeckMenu();openDialog('overview-dialog');});$('load-folder-button').addEventListener('click',pickFolder);$('overview-load-folder').addEventListener('click',pickFolder);
   $('folder-input').addEventListener('change',event=>loadFolder([...event.target.files]));
   $('render-style').addEventListener('change',event=>{renderOverride=event.target.value;if(index>=0)showSlide(index,1,true);});
+  const colorsButton=document.createElement('button');colorsButton.id='colors-button';colorsButton.textContent='◉ Colors & palette';$('deck-menu').insertBefore(colorsButton,$('server-deck-button'));colorsButton.addEventListener('click',()=>{closeDeckMenu();syncColorControls();openDialog('colors-dialog');});
+  const quickColors=document.createElement('button');quickColors.className='colors-quick-button';quickColors.textContent='◉ Colors & palette';quickColors.addEventListener('click',()=>{syncColorControls();openDialog('colors-dialog');});document.querySelector('.render-strip').append(quickColors);
+  $('base-palette').addEventListener('change',event=>{colorSettings.base=event.target.value;updateColors();});
+  for(const field of ['background','accent']){
+    $(`custom-${field}-enabled`).addEventListener('change',event=>{colorSettings[field]=event.target.checked?$(`custom-${field}`).value:null;updateColors();});
+    $(`custom-${field}`).addEventListener('input',event=>{colorSettings[field]=event.target.value;updateColors();});
+  }
+  $('reset-colors').addEventListener('click',()=>{colorSettings={base:'slide',background:null,accent:null};updateColors();});
   $('server-deck-button').addEventListener('click',()=>{closeDeckMenu();localDeck=false;previousSignature='';index=-1;setPlaying(false);stopEffects();$('slide-host').replaceChildren();clearLocalAssets();$('deck-button').firstChild.textContent='The possibility deck ';$('deck-source-note').textContent='Add numbered .md files to /sides. Watch your ideas come alive.';$('refresh-button').textContent='↻ Refresh deck';document.querySelector('.folder-tag').childNodes[1].textContent=' /sides ';loadSlides(true);});
   document.addEventListener('click',event=>{if(!event.target.closest('.deck-menu-wrap'))closeDeckMenu();});
   $('present-button').addEventListener('click',fullscreen);$('motion-button').addEventListener('click',()=>{motion=!motion;updateMotion();if(index>=0)showSlide(index,1,true);toast(motion?'A little magic, switched on.':'Motion paused. Let the words do the talking.');});
